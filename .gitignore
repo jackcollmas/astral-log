@@ -1,0 +1,17 @@
+# Personal data — keep out of the repo
+logs.txt
+import-logs.json
+
+# Tooling / editor artifacts
+.screenshots/
+.trae-html-share-packages/
+.vscode/
+.idea/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log

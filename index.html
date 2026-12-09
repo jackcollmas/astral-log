@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0620" />
+<meta name="description" content="A dreamy journal for logging astral projection attempts." />
+<title>Astral Log · Dream Journal</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-512.jpg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="46" height="46">
+          <defs>
+            <linearGradient id="bmMoon" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe3fb"/>
+              <stop offset="45%" stop-color="#e879f9"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+            <linearGradient id="bmRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4dd6ff"/>
+              <stop offset="100%" stop-color="#e879f9"/>
+            </linearGradient>
+            <mask id="bmCut">
+              <rect width="48" height="48" fill="#fff"/>
+              <circle cx="31.5" cy="18.5" r="11.6" fill="#000"/>
+            </mask>
+            <filter id="bmGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="1.9" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle class="brand-orbit" cx="24" cy="24" r="20.5" fill="none"
+                  stroke="url(#bmRing)" stroke-width="1.3" stroke-dasharray="3 6" opacity="0.7"/>
+          <circle class="brand-moon" cx="24" cy="24" r="14" fill="url(#bmMoon)"
+                  mask="url(#bmCut)" filter="url(#bmGlow)"/>
+          <circle class="brand-spark" cx="42" cy="8" r="1.7" fill="#dff1ff"/>
+          <circle class="brand-spark" cx="7" cy="37" r="1.2" fill="#f6d9ff"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>Astral<span>Log</span></h1>
+        <p class="tagline">Dream Journal · Exit Protocol</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="ghost-btn hidden" type="button">Install</button>
+      <button id="exportBtn" class="ghost-btn" type="button">Export</button>
+      <button id="importBtn" class="ghost-btn" type="button">Import</button>
+      <input id="importFile" type="file" accept=".json,.txt,application/json,text/plain" hidden />
+    </div>
+  </header>
+
+  <section class="stats" id="stats" aria-label="Summary"></section>
+
+  <main>
+    <section class="card form-card" id="formCard">
+      <div class="card-head">
+        <h2 id="formTitle">New attempt</h2>
+        <span class="hint" id="formHint">Attempt auto-numbers itself</span>
+      </div>
+
+      <form id="logForm" autocomplete="off" novalidate>
+        <div class="grid-3">
+          <div class="field">
+            <span>Attempt #</span>
+            <div class="stepper">
+              <input id="attempt" type="text" inputmode="numeric" value="1" aria-label="Attempt number" />
+              <div class="stepper-btns">
+                <button type="button" class="step" data-step="1" aria-label="Increase attempt" tabindex="-1">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+                </button>
+                <button type="button" class="step" data-step="-1" aria-label="Decrease attempt" tabindex="-1">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Date</span>
+            <div class="picker" id="datePicker">
+              <button type="button" class="picker-toggle" aria-expanded="false">
+                <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <span class="picker-value" id="dateValue">Select date</span>
+                <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="picker-pop date-pop" hidden>
+                <div class="pop-head">
+                  <button type="button" class="nav-btn" data-nav="-1" aria-label="Previous month">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+                  </button>
+                  <span id="dateMonthLabel"></span>
+                  <button type="button" class="nav-btn" data-nav="1" aria-label="Next month">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                </div>
+                <div class="weekdays"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+                <div class="days" id="dateDays"></div>
+                <div class="pop-foot">
+                  <button type="button" class="mini-btn" id="dateToday">Today</button>
+                  <button type="button" class="mini-btn" id="dateClear">Clear</button>
+                </div>
+              </div>
+              <input type="hidden" id="date" />
+            </div>
+          </div>
+
+          <div class="field">
+            <span>Rating</span>
+            <div class="stars-input" id="starsInput" role="group" aria-label="Rating">
+              <button type="button" class="star" data-star="1" aria-label="1 star">★</button>
+              <button type="button" class="star" data-star="2" aria-label="2 stars">★</button>
+              <button type="button" class="star" data-star="3" aria-label="3 stars">★</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sleep-flow">
+          <div class="sleep-block">
+            <span class="sleep-block-label">First sleep</span>
+            <div class="grid-2 sleep-row">
+              <div class="field">
+                <span>Went to sleep</span>
+                <div class="picker time-picker" id="sleepFromPicker">
+                  <button type="button" class="picker-toggle" aria-expanded="false">
+                    <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg>
+                    <span class="picker-value">Select time</span>
+                    <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="picker-pop time-pop" hidden>
+                    <div class="time-cols">
+                      <div class="time-col">
+                        <span class="col-label">Hr</span>
+                        <div class="col-scroll" data-col="hour"></div>
+                      </div>
+                      <div class="time-col">
+                        <span class="col-label">Min</span>
+                        <div class="col-scroll" data-col="minute"></div>
+                      </div>
+                      <div class="time-col mer-col">
+                        <button type="button" class="mer-btn" data-mer="am">AM</button>
+                        <button type="button" class="mer-btn" data-mer="pm">PM</button>
+                      </div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="sleepFrom" />
+                </div>
+              </div>
+
+              <div class="field">
+                <span>Woke up</span>
+                <div class="picker time-picker" id="sleepToPicker">
+                  <button type="button" class="picker-toggle" aria-expanded="false">
+                    <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg>
+                    <span class="picker-value">Select time</span>
+                    <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="picker-pop time-pop" hidden>
+                    <div class="time-cols">
+                      <div class="time-col">
+                        <span class="col-label">Hr</span>
+                        <div class="col-scroll" data-col="hour"></div>
+                      </div>
+                      <div class="time-col">
+                        <span class="col-label">Min</span>
+                        <div class="col-scroll" data-col="minute"></div>
+                      </div>
+                      <div class="time-col mer-col">
+                        <button type="button" class="mer-btn" data-mer="am">AM</button>
+                        <button type="button" class="mer-btn" data-mer="pm">PM</button>
+                      </div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="sleepTo" />
+                </div>
+              </div>
+            </div>
+            <em class="sub" id="sleep1Duration"></em>
+          </div>
+
+          <div class="awake-divider">
+            <span class="awake-line"></span>
+            <em class="sub" id="awakeGap"></em>
+            <span class="awake-line"></span>
+          </div>
+
+          <div class="sleep-block">
+            <span class="sleep-block-label">Attempt session</span>
+            <div class="grid-2 sleep-row">
+              <div class="field">
+                <span>Back to bed</span>
+                <div class="picker time-picker" id="sleep2FromPicker">
+                  <button type="button" class="picker-toggle" aria-expanded="false">
+                    <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg>
+                    <span class="picker-value">Select time</span>
+                    <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="picker-pop time-pop" hidden>
+                    <div class="time-cols">
+                      <div class="time-col">
+                        <span class="col-label">Hr</span>
+                        <div class="col-scroll" data-col="hour"></div>
+                      </div>
+                      <div class="time-col">
+                        <span class="col-label">Min</span>
+                        <div class="col-scroll" data-col="minute"></div>
+                      </div>
+                      <div class="time-col mer-col">
+                        <button type="button" class="mer-btn" data-mer="am">AM</button>
+                        <button type="button" class="mer-btn" data-mer="pm">PM</button>
+                      </div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="sleep2From" />
+                </div>
+              </div>
+
+              <div class="field">
+                <span>Woke up</span>
+                <div class="picker time-picker" id="sleep2ToPicker">
+                  <button type="button" class="picker-toggle" aria-expanded="false">
+                    <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg>
+                    <span class="picker-value">Select time</span>
+                    <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="picker-pop time-pop" hidden>
+                    <div class="time-cols">
+                      <div class="time-col">
+                        <span class="col-label">Hr</span>
+                        <div class="col-scroll" data-col="hour"></div>
+                      </div>
+                      <div class="time-col">
+                        <span class="col-label">Min</span>
+                        <div class="col-scroll" data-col="minute"></div>
+                      </div>
+                      <div class="time-col mer-col">
+                        <button type="button" class="mer-btn" data-mer="am">AM</button>
+                        <button type="button" class="mer-btn" data-mer="pm">PM</button>
+                      </div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="sleep2To" />
+                </div>
+              </div>
+            </div>
+            <em class="sub" id="sleep2Duration"></em>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Result</legend>
+          <div class="chips" id="resultChips"></div>
+        </fieldset>
+
+        <details class="details">
+          <summary>Techniques used (optional)</summary>
+          <div class="chips" id="techChips"></div>
+        </details>
+
+        <label class="field">
+          <span>Log</span>
+          <textarea id="log" rows="7" placeholder="What happened inside the void..."></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-btn" id="saveBtn">Save attempt</button>
+          <button type="button" class="ghost-btn" id="resetBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="entries-section">
+      <div class="entries-head">
+        <h2>Attempts <span class="count" id="entriesCount"></span></h2>
+        <div class="entries-tools">
+          <input id="search" type="search" placeholder="Search logs..." aria-label="Search logs" />
+          <button id="sortBtn" class="ghost-btn" type="button" title="Toggle order">Newest ▾</button>
+        </div>
+      </div>
+      <div id="entries" class="entries"></div>
+      <div class="entries-more">
+        <button id="viewMoreBtn" class="ghost-btn hidden" type="button">View more</button>
+      </div>
+      <p id="emptyState" class="empty-state hidden">No attempts yet. Your first exit begins above.</p>
+    </section>
+
+    <section class="card reference-card">
+      <div class="card-head">
+        <h2>Field notes</h2>
+        <a class="ghost-btn mini-link" href="protocol.html">Full protocol →</a>
+      </div>
+      <details open>
+        <summary>Your golden window</summary>
+        <ul>
+          <li><b>Bed:</b> 11:30 PM – 12:30 AM.</li>
+          <li><b>Wake to attempt:</b> 3:30 – 4:50 AM (after 4–5 hrs of sleep).</li>
+          <li><b>Stay up:</b> 20–35 min only — calm, light reading, a prayer.</li>
+          <li><b>Attempt:</b> 5:00 – 6:30 AM is your sweet spot.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>What works</summary>
+        <ul>
+          <li>4–5 hrs initial sleep — not more.</li>
+          <li>Waking between 3:30 – 4:50 AM.</li>
+          <li>Staying up 20–35 min before returning to bed.</li>
+          <li>4Hz binaural beats through AirPods.</li>
+          <li>Head tilted to the right, no pillow.</li>
+          <li>Music / song visualization — it brings the vibrational phase fast.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>What doesn't work</summary>
+        <ul>
+          <li>Staying up too long (till 6 AM) — you get too tired.</li>
+          <li>Attempting right after going to bed (9–10 PM) — failed.</li>
+          <li>Naps — rarely successful.</li>
+          <li>Waking at 3 AM and reading till 5–6 AM — too long awake.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Tonight's schedule</summary>
+        <ol>
+          <li><b>11:30 PM</b> — go to bed.</li>
+          <li><b>4:00 AM</b> — alarm, wake up.</li>
+          <li><b>4:00–4:25 AM</b> — stay awake: pray, light reading, stay calm.</li>
+          <li><b>4:25 AM</b> — back to bed with your setup: AirPods, 4Hz, head tilted right, no pillow.</li>
+          <li><b>4:30–6:30 AM</b> — your prime window.</li>
+        </ol>
+        <p class="reference-note">
+          Why it works: a short 20–30 min wake in the middle of the night rides the
+          REM-rebound (the WBTB method) — alert mind, sleepy body. Your own logs
+          landed on exactly this window.
+        </p>
+      </details>
+    </section>
+
+    <footer class="footer">
+      <span>Everything is stored on this device only.</span>
+    </footer>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Astral Log — Dream Journal",
+  "short_name": "Astral Log",
+  "description": "Log astral projection attempts: attempt number, date, sleep window, result and the story.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05030f",
+  "theme_color": "#0a0620",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-512.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+  ]
+}
